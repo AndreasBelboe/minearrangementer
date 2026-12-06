@@ -10,16 +10,16 @@
 /* Layout: venstre liste med filter, høyre sticky visning med PDF og lyd. Stables på mobil. */
 :root{
   --bg:#f2f4f6; --surface:#ffffff; --ink:#15202b; --muted:#5b6876; --line:#d9dee4;
-  --accent:#1c5fd4; --accent-ink:#ffffff; --kor:#b4325a; --korps:#c47a0a; --orkester:#1b7f6b;
+  --accent:#1c5fd4; --accent-ink:#ffffff; --kor:#b4325a; --korps:#c47a0a; --band:#1b7f6b;
   --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
   --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0f161d; --surface:#18222c; --ink:#e8edf2; --muted:#9aa8b6; --line:#2a3744;
-  --accent:#6ea2ff; --accent-ink:#0b1420; --kor:#f07a9e; --korps:#f0b252; --orkester:#4cc9ae; color-scheme:dark}}
+  --accent:#6ea2ff; --accent-ink:#0b1420; --kor:#f07a9e; --korps:#f0b252; --band:#4cc9ae; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f161d; --surface:#18222c; --ink:#e8edf2; --muted:#9aa8b6; --line:#2a3744;
-  --accent:#6ea2ff; --accent-ink:#0b1420; --kor:#f07a9e; --korps:#f0b252; --orkester:#4cc9ae; color-scheme:dark}
+  --accent:#6ea2ff; --accent-ink:#0b1420; --kor:#f07a9e; --korps:#f0b252; --band:#4cc9ae; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
   padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -44,7 +44,7 @@ header p{margin:0;color:var(--muted);max-width:60ch}
 .item .sub{color:var(--muted);font-size:.9rem}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.tag.kor{color:var(--kor)}.tag.korps{color:var(--korps)}.tag.orkester{color:var(--orkester)}
+.tag.kor{color:var(--kor)}.tag.korps{color:var(--korps)}.tag.band{color:var(--band)}
 .meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
 .viewer{position:sticky;top:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:14px}
 .viewer h2{font-family:var(--display);font-size:1.7rem;line-height:1.1;margin:4px 0 0;text-wrap:balance}
@@ -124,7 +124,7 @@ audio{width:100%}
 <label>Tittel<input id="f-tittel" required></label>
 <label>Original / komponist<input id="f-original"></label>
 <div class="row2">
-<label>Type<select id="f-kat"><option value="kor">Kor (vokal)</option><option value="korps">Korps</option><option value="orkester">Orkester</option></select></label>
+<label>Type<select id="f-kat"><option value="kor">Kor (vokal)</option><option value="korps">Korps</option><option value="band">Band</option></select></label>
 <label>År<input id="f-ar" type="number" min="1900" max="2100"></label>
 <label>Varighet<input id="f-var" placeholder="3:45"></label>
 <label>Nivå<select id="f-niv"><option>Lett</option><option>Middels</option><option>Krevende</option></select></label>
@@ -139,7 +139,7 @@ audio{width:100%}
 
 <script>
 var KEY="arr-admin",cfg=null,data=[],jsonSha=null,draft=null,delId=null;
-var LABEL={kor:"Kor",korps:"Korps",orkester:"Orkester"};
+var LABEL={kor:"Kor",korps:"Korps",band:"Band"};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function slug(t){return String(t).toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"o").replace(/å/g,"a").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"arr"}
