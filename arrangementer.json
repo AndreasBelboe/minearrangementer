@@ -1,23 +1,5 @@
 [
  {
-  "id": "eksempel-korps-1",
-  "tittel": "Eksempel: Festouverture",
-  "original": "Original komposisjon",
-  "kategori": "korps",
-  "besetning": "Brassband, 4 slagverk",
-  "ar": 2024,
-  "varighet": "4:30",
-  "nivaa": "Lett",
-  "beskrivelse": "Eksempeloppføring. Erstatt med ditt eget korpsarrangement.",
-  "noter": "filer/eksempel-noter.pdf",
-  "lyd": [
-   {
-    "stemme": "Samspill",
-    "fil": "filer/eksempel-stemme.mp3"
-   }
-  ]
- },
- {
   "id": "eksempel-band-1",
   "tittel": "Eksempel: Lyset over fjorden",
   "original": "Folketone",
