@@ -1,5 +1,23 @@
 [
  {
+  "id": "hoyblokk-pa-oslo-s-utkast-mxb4v0wg",
+  "tittel": "Høyblokk på Oslo S utkast",
+  "original": "",
+  "kategori": "kor",
+  "besetning": "",
+  "ar": 2026,
+  "varighet": "",
+  "nivaa": "Middels",
+  "beskrivelse": "",
+  "noter": null,
+  "lyd": [
+   {
+    "stemme": "Alle",
+    "fil": "filer/hoyblokk-pa-oslo-s-utkast-mxb4v0wg-alle-mxb4v0wg-0.mp3"
+   }
+  ]
+ },
+ {
   "id": "copy-of-lydfil-mxb4uwbg",
   "tittel": "Copy of LYDFIL",
   "original": "",
