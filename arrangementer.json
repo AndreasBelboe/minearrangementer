@@ -1,5 +1,23 @@
 [
  {
+  "id": "eg-e-glad-i-deg-mxb4d9gz",
+  "tittel": "Eg E Glad I Deg",
+  "original": "TØFL",
+  "kategori": "kor",
+  "besetning": "SSAATTBB",
+  "ar": 2025,
+  "varighet": "",
+  "nivaa": "Middels",
+  "beskrivelse": "Skrevet til Knauskorets UKEkonserter UKA25",
+  "noter": "filer/eg-e-glad-i-deg-mxb4d9gz-noter-mxb4d9gz.pdf",
+  "lyd": [
+   {
+    "stemme": "Alle",
+    "fil": "filer/eg-e-glad-i-deg-mxb4d9gz-alle-mxb4d9gz-0.mp3"
+   }
+  ]
+ },
+ {
   "id": "animal-spirits-mxb4bxey",
   "tittel": "Animal Spirits",
   "original": "Vulfpeck",
