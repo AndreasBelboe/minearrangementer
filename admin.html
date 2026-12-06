@@ -91,6 +91,11 @@ audio{width:100%}
 .rows{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .rowitem{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .rowitem b{font-family:var(--display);font-size:1.05rem}
+.bg{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.bg .r{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,2fr) auto;gap:8px;align-items:center}
+.bg .st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:8px;align-items:center}
+.bg input,.bg select{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0;width:100%}
+@media (max-width:560px){.bg .r,.bg .st{grid-template-columns:minmax(0,1fr)}}
 .stat{margin:10px 0;color:var(--muted);min-height:1.4em}
 </style>
 </head>
@@ -113,7 +118,7 @@ audio{width:100%}
 </section>
 
 <section id="panel" hidden style="margin-top:24px">
-<div class="adminbar"><button class="btn primary" id="newBtn">Nytt arrangement</button></div>
+<div class="adminbar"><button class="btn primary" id="newBtn">Nytt arrangement</button><button class="btn" id="bulkBtn">Masseopplasting</button></div>
 <div class="stat" id="stat"></div>
 <div class="rows" id="rows"></div>
 </section>
@@ -137,6 +142,15 @@ audio{width:100%}
 <div class="vtools"><button class="btn primary" id="save" type="submit">Lagre</button><button class="btn" id="cancel" type="button">Avbryt</button></div>
 </form></div>
 
+<div class="ov" id="bov" hidden><div class="form" style="max-width:860px">
+<h2>Masseopplasting</h2>
+<p class="help">Velg mange PDF- og MP3-filer samtidig. Filer grupperes etter filnavn: noter heter for eksempel "Sommernatt.pdf", og stemmene "Sommernatt - Sopran.mp3", "Sommernatt - Alt.mp3". En MP3 uten matchende PDF blir et eget arrangement med stemmen "Samspill". Du kan rette alt under før du laster opp.</p>
+<input id="b-files" type="file" multiple accept="application/pdf,audio/mpeg,.pdf,.mp3">
+<label class="chk" style="display:flex;gap:8px;align-items:center;font-size:.9rem">Standardtype <select id="b-kat" style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="kor">Kor (vokal)</option><option value="korps">Korps</option><option value="band">Band</option></select></label>
+<div id="b-groups" style="display:flex;flex-direction:column;gap:10px"></div>
+<div class="err" id="b-err" role="alert"></div>
+<div class="vtools"><button class="btn primary" id="b-go" type="button" disabled>Last opp alle</button><button class="btn" id="b-close" type="button">Lukk</button></div>
+</div></div>
 <script>
 var KEY="arr-admin",cfg=null,data=[],jsonSha=null,draft=null,delId=null;
 var LABEL={kor:"Kor",korps:"Korps",band:"Band"};
@@ -238,6 +252,56 @@ $("form").addEventListener("submit",function(e){
   .then(function(){return rm.reduce(function(p,f){return p.then(function(){return delFile(f)})},Promise.resolve())})
   .then(function(){btn.disabled=false;err.style.color="";closeForm();render()})
   .catch(function(x){btn.disabled=false;err.style.color="";err.textContent=ghErr(x);if(!jsonSha||true)loadData().then(render).catch(function(){})})});
+
+var bg=[];
+function baseName(n){return n.replace(/\.[^.]+$/,"")}
+function normB(t){return t.toLowerCase().replace(/[\s_]+/g," ").trim()}
+function buildGroups(files){
+  var pdfs=[],mp3=[];
+  Array.prototype.forEach.call(files,function(f){var n=f.name.toLowerCase();if(n.slice(-4)===".pdf")pdfs.push(f);else if(n.slice(-4)===".mp3")mp3.push(f)});
+  var groups=pdfs.map(function(f){return {tittel:baseName(f.name).replace(/_/g," ").trim(),pdf:f,lyd:[]}});
+  var loose={};
+  mp3.forEach(function(f){
+    var b=baseName(f.name),nb=normB(b),best=null;
+    groups.forEach(function(g){var t=normB(g.tittel);
+      if(nb.indexOf(t)===0&&/^[\s\-–_]/.test(b.replace(/_/g," ").slice(g.tittel.length||0)||" ")&&(!best||t.length>normB(best.tittel).length))best=g});
+    if(best){var rest=b.replace(/_/g," ").slice(best.tittel.length).replace(/^[\s\-–_]+/,"").trim();best.lyd.push({stemme:rest||"Samspill",file:f});return}
+    var m=b.replace(/_/g," ").match(/^(.+?)\s+[-–]\s+(.+)$/);
+    var t=m?m[1].trim():b.replace(/_/g," ").trim(),v=m?m[2].trim():"Samspill";
+    var k=normB(t);
+    if(!loose[k]){loose[k]={tittel:t,pdf:null,lyd:[]};groups.push(loose[k])}
+    loose[k].lyd.push({stemme:v,file:f})});
+  groups.forEach(function(g){g.kategori=$("b-kat").value;g.besetning=""});
+  return groups}
+function renderGroups(){
+  $("b-groups").innerHTML=bg.map(function(g,i){
+    return '<div class="bg"><div class="r"><input data-g="'+i+'" data-f="tittel" value="'+esc(g.tittel)+'" aria-label="Tittel"><select data-g="'+i+'" data-f="kategori" aria-label="Type"><option value="kor"'+(g.kategori==="kor"?" selected":"")+'>Kor</option><option value="korps"'+(g.kategori==="korps"?" selected":"")+'>Korps</option><option value="band"'+(g.kategori==="band"?" selected":"")+'>Band</option></select><input data-g="'+i+'" data-f="besetning" placeholder="Besetning (valgfritt)" value="'+esc(g.besetning)+'" aria-label="Besetning"><button class="btn" data-gr="'+i+'" type="button">Fjern</button></div>'+
+    '<div class="fnm">'+(g.pdf?"PDF: "+esc(g.pdf.name):"Ingen PDF")+'</div>'+
+    g.lyd.map(function(l,j){return '<div class="st"><input data-g="'+i+'" data-l="'+j+'" value="'+esc(l.stemme)+'" aria-label="Stemme"><span class="fnm">'+esc(l.file.name)+'</span><button class="btn" data-gr="'+i+'" data-lr="'+j+'" type="button">Fjern</button></div>'}).join("")+'</div>'}).join("");
+  $("b-go").disabled=!bg.length;
+  $("b-groups").dataset.n=bg.length}
+$("bulkBtn").addEventListener("click",function(){bg=[];$("b-files").value="";$("b-err").textContent="";renderGroups();$("bov").hidden=false});
+$("b-close").addEventListener("click",function(){$("bov").hidden=true});
+$("b-files").addEventListener("change",function(e){bg=buildGroups(e.target.files);renderGroups()});
+$("b-groups").addEventListener("input",function(e){var t=e.target,i=t.dataset.g;if(i==null)return;
+  if(t.dataset.l!=null)bg[+i].lyd[+t.dataset.l].stemme=t.value;else bg[+i][t.dataset.f]=t.value});
+$("b-groups").addEventListener("change",function(e){var t=e.target;if(t.tagName==="SELECT"&&t.dataset.g!=null)bg[+t.dataset.g].kategori=t.value});
+$("b-groups").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.dataset.gr==null)return;
+  var i=+b.dataset.gr;if(b.dataset.lr!=null)bg[i].lyd.splice(+b.dataset.lr,1);else bg.splice(i,1);
+  bg=bg.filter(function(g){return g.pdf||g.lyd.length});renderGroups()});
+$("b-go").addEventListener("click",function(){
+  var err=$("b-err"),btn=this;btn.disabled=true;err.style.color="var(--muted)";
+  var total=bg.length,done=0,y=new Date().getFullYear();
+  bg.reduce(function(p,g){return p.then(function(){
+    var title=(g.tittel||"").trim()||"Uten tittel",id=slug(title)+"-"+Date.now().toString(36),stamp=Date.now().toString(36);
+    var ups=[],a={id:id,tittel:title,original:"",kategori:g.kategori,besetning:(g.besetning||"").trim(),ar:y,varighet:"",nivaa:"Middels",beskrivelse:"",noter:null,lyd:[]};
+    if(g.pdf){var pp="filer/"+id+"-noter-"+stamp+".pdf";ups.push({path:pp,file:g.pdf});a.noter=pp}
+    g.lyd.forEach(function(l,j){var nm=(l.stemme||"").trim()||"Stemme "+(j+1),fp="filer/"+id+"-"+slug(nm)+"-"+stamp+"-"+j+".mp3";ups.push({path:fp,file:l.file});a.lyd.push({stemme:nm,fil:fp})});
+    err.textContent="Laster opp "+(done+1)+" av "+total+": "+title+"...";
+    return ups.reduce(function(q,u){return q.then(function(){return fileB64(u.file).then(function(c){return gh("PUT",u.path,{message:"Last opp "+u.path,content:c,branch:cfg.branch})})})},Promise.resolve())
+      .then(function(){data.unshift(a);return saveJson("Legg til arrangement: "+title)}).then(function(){done++;render()})})},Promise.resolve())
+  .then(function(){err.style.color="";err.textContent="";bg=[];renderGroups();$("b-files").value="";$("bov").hidden=true;$("stat").textContent=done+" arrangementer lastet opp."})
+  .catch(function(x){err.style.color="";err.textContent=done+" av "+total+" ble lastet opp. "+ghErr(x);loadData().then(render).catch(function(){});btn.disabled=false})});
 (function(){try{var s=sessionStorage.getItem(KEY)||localStorage.getItem(KEY);if(s){var c=JSON.parse(s);$("l-owner").value=c.owner;$("l-repo").value=c.repo;$("l-branch").value=c.branch;enter(c,!!localStorage.getItem(KEY))}}catch(e){}})();
 </script>
 </body>
