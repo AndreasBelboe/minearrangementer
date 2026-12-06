@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administrasjon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: venstre liste med filter, høyre sticky visning med PDF og lyd. Stables på mobil. */
+:root{
+  --bg:#f2f4f6; --surface:#ffffff; --ink:#15202b; --muted:#5b6876; --line:#d9dee4;
+  --accent:#1c5fd4; --accent-ink:#ffffff; --kor:#b4325a; --korps:#c47a0a; --orkester:#1b7f6b;
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f161d; --surface:#18222c; --ink:#e8edf2; --muted:#9aa8b6; --line:#2a3744;
+  --accent:#6ea2ff; --accent-ink:#0b1420; --kor:#f07a9e; --korps:#f0b252; --orkester:#4cc9ae; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161d; --surface:#18222c; --ink:#e8edf2; --muted:#9aa8b6; --line:#2a3744;
+  --accent:#6ea2ff; --accent-ink:#0b1420; --kor:#f07a9e; --korps:#f0b252; --orkester:#4cc9ae; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-family:var(--display);font-weight:700;font-size:clamp(2rem,5vw,3.25rem);line-height:1.05;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:99px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.chip .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85em}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"] .n{color:inherit;opacity:.7}
+.search{margin-left:auto;min-width:0;flex:1 1 200px;max-width:280px}
+.search input{width:100%;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.list{display:flex;flex-direction:column;gap:10px;min-width:0}
+.item{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px;position:relative}
+.item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.item[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.item h3{font-family:var(--display);font-size:1.2rem;margin:0;font-weight:700;line-height:1.2}
+.item .sub{color:var(--muted);font-size:.9rem}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.tag.kor{color:var(--kor)}.tag.korps{color:var(--korps)}.tag.orkester{color:var(--orkester)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.viewer{position:sticky;top:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.viewer h2{font-family:var(--display);font-size:1.7rem;line-height:1.1;margin:4px 0 0;text-wrap:balance}
+.viewer p{margin:0;color:var(--muted)}
+.frame{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);aspect-ratio:3/4;max-height:70vh;width:100%}
+.frame iframe{width:100%;height:100%;border:0;display:block}
+.empty{padding:24px;color:var(--muted);text-align:center}
+.audio{display:flex;flex-direction:column;gap:8px}
+.audio .lbl{font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.voices{display:flex;flex-wrap:wrap;gap:6px}
+.voices button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:5px 12px;border-radius:99px;cursor:pointer}
+.voices button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+audio{width:100%}
+.link{color:var(--accent);font-weight:500}
+.note{margin-top:28px;color:var(--muted);font-size:.85rem}
+
+.top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.btn{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--kor);border-color:var(--kor)}
+.btn[disabled]{opacity:.5;cursor:default}
+.adminbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.vtools{display:flex;gap:8px;flex-wrap:wrap}
+.ov{position:fixed;inset:0;background:rgba(10,16,22,.6);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.ov[hidden]{display:none}
+.form{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;width:100%;max-width:620px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.form h2{font-family:var(--display);margin:0;font-size:1.5rem}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;color:var(--muted)}
+.form input,.form select,.form textarea{font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;width:100%}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.lydrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:8px;align-items:center}
+.fnm{font-size:.8rem;color:var(--muted);word-break:break-all}
+.err{color:var(--kor);font-size:.9rem;min-height:1.2em}
+@media (max-width:560px){.lydrow{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.viewer{position:static;order:-1}.search{max-width:none;margin-left:0}}
+</style>
+<style>
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:560px;display:flex;flex-direction:column;gap:12px}
+.card label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;color:var(--muted)}
+.card input{font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+.card .chk{flex-direction:row;align-items:center;gap:8px;font-weight:400}
+.card .chk input{width:auto}
+.help{color:var(--muted);font-size:.85rem;margin:0}
+.rows{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.rowitem{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rowitem b{font-family:var(--display);font-size:1.05rem}
+.stat{margin:10px 0;color:var(--muted);min-height:1.4em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div><h1>Administrasjon</h1><p>Legg til, endre og slett arrangementer. Endringene lagres som commits i GitHub-repoet ditt.</p></div>
+<div class="vtools"><a class="btn" href="index.html">Til portfolioen</a><button class="btn" id="logout" hidden>Logg ut</button></div></header>
+
+<section id="login" style="margin-top:24px">
+<form class="card" id="loginform">
+<label>GitHub-bruker eller organisasjon<input id="l-owner" required placeholder="brukernavn"></label>
+<label>Repo<input id="l-repo" required placeholder="arrangementer"></label>
+<label>Gren<input id="l-branch" value="main" required></label>
+<label>Token (personlig tilgangstoken)<input id="l-token" type="password" required autocomplete="off"></label>
+<label class="chk"><input type="checkbox" id="l-rem"> Husk på denne enheten</label>
+<p class="help">Lag et "fine-grained personal access token" i GitHub som kun gjelder dette repoet, med Contents: Read and write. Tokenet lagres bare i nettleseren din og sendes bare til GitHub.</p>
+<div class="err" id="lerr" role="alert"></div>
+<button class="btn primary" type="submit">Logg inn</button>
+</form>
+</section>
+
+<section id="panel" hidden style="margin-top:24px">
+<div class="adminbar"><button class="btn primary" id="newBtn">Nytt arrangement</button></div>
+<div class="stat" id="stat"></div>
+<div class="rows" id="rows"></div>
+</section>
+</div>
+
+<div class="ov" id="ov" hidden><form class="form" id="form" autocomplete="off">
+<h2 id="ftitle">Nytt arrangement</h2>
+<label>Tittel<input id="f-tittel" required></label>
+<label>Original / komponist<input id="f-original"></label>
+<div class="row2">
+<label>Type<select id="f-kat"><option value="kor">Kor (vokal)</option><option value="korps">Korps</option><option value="orkester">Orkester</option></select></label>
+<label>År<input id="f-ar" type="number" min="1900" max="2100"></label>
+<label>Varighet<input id="f-var" placeholder="3:45"></label>
+<label>Nivå<select id="f-niv"><option>Lett</option><option>Middels</option><option>Krevende</option></select></label>
+</div>
+<label>Besetning<input id="f-bes" placeholder="SATB a cappella"></label>
+<label>Beskrivelse<textarea id="f-besk" rows="3"></textarea></label>
+<label>Noter (PDF)<input id="f-pdf" type="file" accept="application/pdf"><span class="fnm" id="f-pdfnm"></span></label>
+<div><div style="font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px">Stemmefiler (MP3)</div><div id="lydrows" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn" id="addLyd" style="margin-top:8px">Legg til stemme</button></div>
+<div class="err" id="ferr" role="alert"></div>
+<div class="vtools"><button class="btn primary" id="save" type="submit">Lagre</button><button class="btn" id="cancel" type="button">Avbryt</button></div>
+</form></div>
+
+<script>
+var KEY="arr-admin",cfg=null,data=[],jsonSha=null,draft=null,delId=null;
+var LABEL={kor:"Kor",korps:"Korps",orkester:"Orkester"};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function slug(t){return String(t).toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"o").replace(/å/g,"a").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"arr"}
+function b64utf8(t){return btoa(unescape(encodeURIComponent(t)))}
+function fromB64(b){return decodeURIComponent(escape(atob(b.replace(/\n/g,""))))}
+function fileB64(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.onerror=rej;r.readAsDataURL(f)})}
+function gh(method,path,body){
+  return fetch("https://api.github.com/repos/"+cfg.owner+"/"+cfg.repo+"/contents/"+path.split("/").map(encodeURIComponent).join("/")+(method==="GET"?"?ref="+encodeURIComponent(cfg.branch):""),{
+    method:method,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+cfg.token,"X-GitHub-Api-Version":"2022-11-28"},
+    body:body?JSON.stringify(body):undefined}).then(function(r){
+      if(r.ok)return r.json();
+      return r.json().catch(function(){return {}}).then(function(j){var e=new Error(j.message||("HTTP "+r.status));e.status=r.status;throw e})})}
+function ghErr(e){
+  if(e.status===401)return "Tokenet er ugyldig eller utløpt.";
+  if(e.status===403||e.status===404)return "Ingen tilgang. Sjekk at tokenet har Contents: Read and write for dette repoet, og at navn og gren stemmer.";
+  if(e.status===409||e.status===422)return "Konflikt. Last siden på nytt og prøv igjen.";
+  return "Feil: "+e.message}
+function loadData(){
+  return gh("GET","arrangementer.json").then(function(j){jsonSha=j.sha;data=JSON.parse(fromB64(j.content))}).catch(function(e){
+    if(e.status===404){jsonSha=null;data=[]}else throw e})}
+function saveJson(msg){
+  var body={message:msg,content:b64utf8(JSON.stringify(data,null,1)),branch:cfg.branch};
+  if(jsonSha)body.sha=jsonSha;
+  return gh("PUT","arrangementer.json",body).then(function(j){jsonSha=j.content.sha})}
+function used(list){var u={};list.forEach(function(a){if(a.noter)u[a.noter]=1;(a.lyd||[]).forEach(function(l){if(l.fil)u[l.fil]=1})});return u}
+function delFile(p){return gh("GET",p).then(function(j){return gh("DELETE",p,{message:"Fjern "+p,sha:j.sha,branch:cfg.branch})}).catch(function(e){if(e.status!==404)throw e})}
+function render(){
+  $("stat").textContent=data.length+" arrangement"+(data.length===1?"":"er")+" i "+cfg.owner+"/"+cfg.repo;
+  $("rows").innerHTML=data.map(function(a){
+    return '<div class="rowitem"><div><span class="tag '+esc(a.kategori)+'">'+(LABEL[a.kategori]||"")+'</span><br><b>'+esc(a.tittel)+'</b><div class="sub" style="color:var(--muted);font-size:.85rem">'+esc(a.besetning)+'</div></div><div class="vtools"><button class="btn" data-e="'+esc(a.id)+'">Endre</button><button class="btn danger" data-d="'+esc(a.id)+'">'+(delId===a.id?"Trykk igjen for å slette":"Slett")+'</button></div></div>'}).join("")||'<div class="empty">Ingen arrangementer ennå.</div>'}
+function show(on){$("login").hidden=on;$("panel").hidden=!on;$("logout").hidden=!on}
+function enter(c,remember){
+  cfg=c;$("lerr").textContent="Logger inn...";
+  return gh("GET","").catch(function(e){if(e.status===404)return null;throw e}).then(function(){return fetch("https://api.github.com/repos/"+c.owner+"/"+c.repo,{headers:{"Authorization":"Bearer "+c.token,"Accept":"application/vnd.github+json"}})}).then(function(r){
+    if(!r.ok){var e=new Error("");e.status=r.status;throw e}return r.json()}).then(function(repo){
+    if(repo.permissions&&!repo.permissions.push){var e=new Error("Tokenet har ikke skrivetilgang.");throw e}
+    return loadData()}).then(function(){
+    try{(remember?localStorage:sessionStorage).setItem(KEY,JSON.stringify(c))}catch(x){}
+    $("lerr").textContent="";show(true);render()}).catch(function(e){cfg=null;$("lerr").textContent=e.status?ghErr(e):e.message})}
+$("loginform").addEventListener("submit",function(e){e.preventDefault();
+  enter({owner:$("l-owner").value.trim(),repo:$("l-repo").value.trim(),branch:$("l-branch").value.trim()||"main",token:$("l-token").value.trim()},$("l-rem").checked)});
+$("logout").addEventListener("click",function(){try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY)}catch(x){}cfg=null;$("l-token").value="";show(false)});
+$("rows").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.e){openForm(data.filter(function(a){return a.id===b.dataset.e})[0]);return}
+  if(b.dataset.d){
+    if(delId!==b.dataset.d){delId=b.dataset.d;render();return}
+    var id=delId;delId=null;$("stat").textContent="Sletter...";
+    var gone=data.filter(function(a){return a.id===id})[0];
+    data=data.filter(function(a){return a.id!==id});
+    var keep=used(data),rm=Object.keys(used([gone])).filter(function(p){return !keep[p]&&p.indexOf("filer/")===0&&p.indexOf("eksempel")<0});
+    saveJson("Slett arrangement: "+gone.tittel).then(function(){return rm.reduce(function(p,f){return p.then(function(){return delFile(f)})},Promise.resolve())}).then(render).catch(function(er){$("stat").textContent=ghErr(er);loadData().then(render)})}});
+function lydRows(){
+  $("lydrows").innerHTML=draft.lyd.map(function(l,i){
+    return '<div class="lydrow"><input data-lv="'+i+'" placeholder="Stemme (f.eks. Sopran)" value="'+esc(l.stemme)+'" aria-label="Stemme"><div><input type="file" accept="audio/mpeg,.mp3" data-lf="'+i+'" aria-label="MP3-fil"><div class="fnm">'+esc(l.file?l.file.name:(l.fil?"Lagret fil beholdes":""))+'</div></div><button type="button" class="btn" data-lr="'+i+'">Fjern</button></div>'}).join("")}
+function openForm(a){
+  draft=a?JSON.parse(JSON.stringify(a)):{id:null,tittel:"",original:"",kategori:"kor",besetning:"",ar:new Date().getFullYear(),varighet:"",nivaa:"Middels",beskrivelse:"",noter:null,lyd:[]};
+  draft.newPdf=null;
+  $("ftitle").textContent=a?"Endre arrangement":"Nytt arrangement";
+  $("f-tittel").value=draft.tittel;$("f-original").value=draft.original||"";$("f-kat").value=draft.kategori;
+  $("f-ar").value=draft.ar||"";$("f-var").value=draft.varighet||"";$("f-niv").value=draft.nivaa||"Middels";
+  $("f-bes").value=draft.besetning||"";$("f-besk").value=draft.beskrivelse||"";$("f-pdf").value="";
+  $("f-pdfnm").textContent=draft.noter?"Lagret PDF beholdes hvis du ikke velger ny":"";
+  $("ferr").textContent="";lydRows();$("ov").hidden=false}
+function closeForm(){$("ov").hidden=true;draft=null}
+$("newBtn").addEventListener("click",function(){openForm(null)});
+$("cancel").addEventListener("click",closeForm);
+$("addLyd").addEventListener("click",function(){draft.lyd.push({stemme:"",fil:null,file:null});lydRows()});
+$("f-pdf").addEventListener("change",function(e){draft.newPdf=e.target.files[0]||null;$("f-pdfnm").textContent=draft.newPdf?draft.newPdf.name:""});
+$("lydrows").addEventListener("input",function(e){var i=e.target.dataset.lv;if(i!=null)draft.lyd[+i].stemme=e.target.value});
+$("lydrows").addEventListener("change",function(e){var i=e.target.dataset.lf;if(i!=null){draft.lyd[+i].file=e.target.files[0]||null;lydRows()}});
+$("lydrows").addEventListener("click",function(e){var i=e.target.dataset.lr;if(i!=null){draft.lyd.splice(+i,1);lydRows()}});
+$("form").addEventListener("submit",function(e){
+  e.preventDefault();if(!draft)return;
+  var err=$("ferr"),btn=$("save");
+  var a={id:draft.id,tittel:$("f-tittel").value.trim(),original:$("f-original").value.trim(),kategori:$("f-kat").value,
+    besetning:$("f-bes").value.trim(),ar:+$("f-ar").value||null,varighet:$("f-var").value.trim(),nivaa:$("f-niv").value,
+    beskrivelse:$("f-besk").value.trim(),noter:draft.noter,lyd:[]};
+  if(!a.id)a.id=slug(a.tittel)+"-"+Date.now().toString(36);
+  var stamp=Date.now().toString(36),uploads=[];
+  if(draft.newPdf){var p="filer/"+a.id+"-noter-"+stamp+".pdf";uploads.push({path:p,file:draft.newPdf});a.noter=p}
+  draft.lyd.forEach(function(l,i){
+    var nm=(l.stemme||"").trim()||("Stemme "+(i+1)),fil=l.fil;
+    if(l.file){fil="filer/"+a.id+"-"+slug(nm)+"-"+stamp+"-"+i+".mp3";uploads.push({path:fil,file:l.file})}
+    if(fil)a.lyd.push({stemme:nm,fil:fil})});
+  var old=data.filter(function(x){return x.id===a.id})[0];
+  var next=data.slice(),idx=data.findIndex(function(x){return x.id===a.id});
+  if(idx>-1)next[idx]=a;else next.unshift(a);
+  var keep=used(next),rm=old?Object.keys(used([old])).filter(function(p){return !keep[p]&&p.indexOf("filer/")===0&&p.indexOf("eksempel")<0}):[];
+  btn.disabled=true;
+  var n=0;
+  uploads.reduce(function(p,u){return p.then(function(){
+    n++;err.style.color="var(--muted)";err.textContent="Laster opp fil "+n+" av "+uploads.length+"...";
+    return fileB64(u.file).then(function(c){return gh("PUT",u.path,{message:"Last opp "+u.path,content:c,branch:cfg.branch})})})},Promise.resolve())
+  .then(function(){err.textContent="Lagrer...";data=next;return saveJson((old?"Endre":"Legg til")+" arrangement: "+a.tittel)})
+  .then(function(){return rm.reduce(function(p,f){return p.then(function(){return delFile(f)})},Promise.resolve())})
+  .then(function(){btn.disabled=false;err.style.color="";closeForm();render()})
+  .catch(function(x){btn.disabled=false;err.style.color="";err.textContent=ghErr(x);if(!jsonSha||true)loadData().then(render).catch(function(){})})});
+(function(){try{var s=sessionStorage.getItem(KEY)||localStorage.getItem(KEY);if(s){var c=JSON.parse(s);$("l-owner").value=c.owner;$("l-repo").value=c.repo;$("l-branch").value=c.branch;enter(c,!!localStorage.getItem(KEY))}}catch(e){}})();
+</script>
+</body>
+</html>
