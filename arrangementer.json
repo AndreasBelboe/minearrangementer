@@ -1,5 +1,23 @@
 [
  {
+  "id": "animal-spirits-mxb4bxey",
+  "tittel": "Animal Spirits",
+  "original": "Vulfpeck",
+  "kategori": "kor",
+  "besetning": "SSAATTBB",
+  "ar": 2025,
+  "varighet": "",
+  "nivaa": "Middels",
+  "beskrivelse": "Skrevet til Knauskoret, våren 2025",
+  "noter": "filer/animal-spirits-mxb4bxey-noter-mxb4bxey.pdf",
+  "lyd": [
+   {
+    "stemme": "Alle",
+    "fil": "filer/animal-spirits-mxb4bxey-alle-mxb4bxey-0.mp3"
+   }
+  ]
+ },
+ {
   "id": "call-my-dad-mxb4a4ki",
   "tittel": "Call My Dad",
   "original": "AJR",
