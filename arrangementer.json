@@ -1,5 +1,23 @@
 [
  {
+  "id": "bonetrousle-mxb4ut34",
+  "tittel": "Bonetrousle",
+  "original": "",
+  "kategori": "kor",
+  "besetning": "",
+  "ar": 2026,
+  "varighet": "",
+  "nivaa": "Middels",
+  "beskrivelse": "",
+  "noter": null,
+  "lyd": [
+   {
+    "stemme": "Alle",
+    "fil": "filer/bonetrousle-mxb4ut34-alle-mxb4ut34-0.mp3"
+   }
+  ]
+ },
+ {
   "id": "alle-panorert-mxb4uow8",
   "tittel": "Alle panorert",
   "original": "",
