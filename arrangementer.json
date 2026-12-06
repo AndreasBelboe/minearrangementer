@@ -1,35 +1,5 @@
 [
  {
-  "id": "eksempel-kor-1",
-  "tittel": "Eksempel: Sommernatt",
-  "original": "Tradisjonell visetone",
-  "kategori": "kor",
-  "besetning": "SATB a cappella",
-  "ar": 2025,
-  "varighet": "3:10",
-  "nivaa": "Middels",
-  "beskrivelse": "Eksempeloppføring. Erstatt med ditt eget kor-arrangement.",
-  "noter": "filer/eksempel-noter.pdf",
-  "lyd": [
-   {
-    "stemme": "Sopran",
-    "fil": "filer/eksempel-stemme.mp3"
-   },
-   {
-    "stemme": "Alt",
-    "fil": "filer/eksempel-stemme.mp3"
-   },
-   {
-    "stemme": "Tenor",
-    "fil": "filer/eksempel-stemme.mp3"
-   },
-   {
-    "stemme": "Bass",
-    "fil": "filer/eksempel-stemme.mp3"
-   }
-  ]
- },
- {
   "id": "eksempel-korps-1",
   "tittel": "Eksempel: Festouverture",
   "original": "Original komposisjon",
